@@ -14,7 +14,18 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - CI workflow running portable node tests on Ubuntu/Windows, `cargo test` on Windows, and the Playwright UI test (`tests/track-ui.cjs`) on Ubuntu.
 - `npm run bump <X.Y.Z>` script syncing the version across `package.json`, `Cargo.toml`, `tauri.conf.json`, and `CURRENT_VERSION` in `index.js`.
 - Unit tests for `lyric-core.js`: time formatting/parsing, line model, history, compress round-trip, LRC/SRT/raw parsing, and SRT export.
+
+### Changed
+
+- Extracted pure lyric/time utilities (`formatTime`, `LyricLine`/`LyricWord`, `LyricFormatter`, `addVocalGaps`, line compression, `HistoryManager`) from `index.js` into `src/js/lyric-core.js`; tests now import the module directly instead of slicing source text.
+- Extracted `SettingsManager`, `customAlert`, `customConfirm`, `debounce`, and `timeout` into `src/js/app-utils.js`.
+
+## [1.3.2] - 2026-12-16
+
+### Added
+
 - Capitalize-first-letter action for all lyric rows in the active workspace, preserving remaining text and timestamps with undo support.
+
 - Search Audio dialog with track metadata and artwork displayed beside the logo.
 - YouTube Music catalog audio fetching with title/artist matching and a five-second duration tolerance when track duration is available; yt-dlp fallback downloads the same approved song ID only.
 - ElevenLabs Speech-to-Text lyric generation with word timestamps, language selection, progress reporting, and chunked WAV uploads.
@@ -49,8 +60,6 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Changed
 
-- Extracted pure lyric/time utilities (`formatTime`, `LyricLine`/`LyricWord`, `LyricFormatter`, `addVocalGaps`, line compression, `HistoryManager`) from `index.js` into `src/js/lyric-core.js`; tests now import the module directly instead of slicing source text.
-- Extracted `SettingsManager`, `customAlert`, `customConfirm`, `debounce`, and `timeout` into `src/js/app-utils.js`.
 - Display API keys as a compact name/status list with icon-only edit/delete actions on the right; reuse the Add dialog for edits and saved-key testing without exposing stored secrets.
 - UI overhaul
 - Complete code rewrite
