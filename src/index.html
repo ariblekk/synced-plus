@@ -11,7 +11,6 @@
     <script src="js/vendor/hover.min.js" defer></script>
     <script src="js/vendor/zoom.min.js" defer></script>
     <script src="js/vendor/regions.min.js" defer></script>
-    <script src="js/vendor/jsmediatags.min.js" defer></script>
     <meta name="description" content="A minimal, cross-platform, browser-compatible ELRC creator. Simply import your audio and create precisely timed, word-by-word synced lyrics.">
     <meta name="keywords" content="ELRC, LRC, lyrics, lyrics sync, lyrics creator, lyrics generator, LRC generator, ELRC generator, synced lyrics, timed lyrics, lrc parser">
     <meta property="og:type" content="website">
@@ -20,9 +19,33 @@
 </head>
 <body>
 <header>
-    <h1 class="title">synced<span class="accent">+</span></h1>
+    <div class="header-brand">
+        <h1 class="title">synced<span class="accent">+</span></h1>
+        <button type="button" id="selectedTrack" class="selected-track" popovertarget="workspaceDropdown" aria-label="Switch workspace">
+            <img id="selectedTrackArtwork" alt="" referrerpolicy="no-referrer" hidden>
+            <span class="selected-track-text">
+                <span id="selectedTrackTitle">Workspace baru</span>
+                <span id="selectedTrackArtist">Workspace</span>
+            </span>
+            <span aria-hidden="true">▾</span>
+        </button>
+        <div id="workspaceDropdown" popover aria-label="Workspaces">
+            <strong>Workspaces</strong>
+            <div id="workspaceList"></div>
+            <button type="button" id="workspaceNewBtn" class="secondary-btn">Workspace baru</button>
+            <button type="button" id="workspaceRenameBtn" class="secondary-btn">Ganti nama</button>
+            <button type="button" id="workspaceDeleteBtn" class="secondary-btn">Hapus workspace</button>
+            <button type="button" id="capitalizeLinesBtn" class="secondary-btn">Kapital awal baris</button>
+            <button type="button" id="workspaceBackupBtn" class="secondary-btn">Backup semua workspace</button>
+            <button type="button" id="workspaceImportBtn" class="secondary-btn">Impor backup workspace</button>
+            <button type="button" id="workspaceRestoreAutoBtn" class="secondary-btn">Pulihkan backup otomatis</button>
+            <input id="workspaceBackupFile" type="file" accept=".json,application/json" hidden>
+            <p id="workspaceStatus" role="status" aria-live="polite"></p>
+        </div>
+    </div>
     <div>
         <div class="header-btn-wrapper">
+            <button type="button" id="metaBtn" title="More metadata fields" aria-label="More metadata fields"><svg width="20" height="20" viewBox="0 0 24 24"><path fill="currentColor" d="M11 5h2v14h-2zM5 11h14v2H5z"/></svg></button>
             <button type="button" id="settingsBtn" title="Settings">
                 <svg xmlns="http://www.w3.org/2000/svg" width="1.5em" height="1.5em" viewBox="0 0 24 24">
                     <path fill="currentColor" d="M10.825 22q-.675 0-1.162-.45t-.588-1.1L8.85 18.8q-.325-.125-.612-.3t-.563-.375l-1.55.65q-.625.275-1.25.05t-.975-.8l-1.175-2.05q-.35-.575-.2-1.225t.675-1.075l1.325-1Q4.5 12.5 4.5 12.337v-.675q0-.162.025-.337l-1.325-1Q2.675 9.9 2.525 9.25t.2-1.225L3.9 5.975q.35-.575.975-.8t1.25.05l1.55.65q.275-.2.575-.375t.6-.3l.225-1.65q.1-.65.588-1.1T10.825 2h2.35q.675 0 1.163.45t.587 1.1l.225 1.65q.325.125.613.3t.562.375l1.55-.65q.625-.275 1.25-.05t.975.8l1.175 2.05q.35.575.2 1.225t-.675 1.075l-1.325 1q.025.175.025.338v.674q0 .163-.05.338l1.325 1q.525.425.675 1.075t-.2 1.225l-1.2 2.05q-.35.575-.975.8t-1.25-.05l-1.5-.65q-.275.2-.575.375t-.6.3l-.225 1.65q-.1.65-.587 1.1t-1.163.45zM11 20h1.975l.35-2.65q.775-.2 1.438-.587t1.212-.938l2.475 1.025l.975-1.7l-2.15-1.625q.125-.35.175-.737T17.5 12t-.05-.787t-.175-.738l2.15-1.625l-.975-1.7l-2.475 1.05q-.55-.575-1.212-.962t-1.438-.588L13 4h-1.975l-.35 2.65q-.775.2-1.437.588t-1.213.937L5.55 7.15l-.975 1.7l2.15 1.6q-.125.375-.175.75t-.05.8q0 .4.05.775t.175.75l-2.15 1.625l.975 1.7l2.475-1.05q.55.575 1.213.963t1.437.587zm1.05-4.5q1.45 0 2.475-1.025T15.55 12t-1.025-2.475T12.05 8.5q-1.475 0-2.487 1.025T8.55 12t1.013 2.475T12.05 15.5M12 12" />
@@ -33,13 +56,12 @@
                     <path fill="currentColor" d="M12 22q-2.05 0-3.875-.788t-3.187-2.15t-2.15-3.187T2 12q0-2.075.813-3.9t2.2-3.175T8.25 2.788T12.2 2q2 0 3.775.688t3.113 1.9t2.125 2.875T22 11.05q0 2.875-1.75 4.413T16 17h-1.85q-.225 0-.312.125t-.088.275q0 .3.375.863t.375 1.287q0 1.25-.687 1.85T12 22m-4.425-9.425Q8 12.15 8 11.5t-.425-1.075T6.5 10t-1.075.425T5 11.5t.425 1.075T6.5 13t1.075-.425m3-4Q11 8.15 11 7.5t-.425-1.075T9.5 6t-1.075.425T8 7.5t.425 1.075T9.5 9t1.075-.425m5 0Q16 8.15 16 7.5t-.425-1.075T14.5 6t-1.075.425T13 7.5t.425 1.075T14.5 9t1.075-.425m3 4Q19 12.15 19 11.5t-.425-1.075T17.5 10t-1.075.425T16 11.5t.425 1.075T17.5 13t1.075-.425M12 20q.225 0 .363-.125t.137-.325q0-.35-.375-.825T11.75 17.3q0-1.05.725-1.675T14.25 15H16q1.65 0 2.825-.962T20 11.05q0-3.025-2.312-5.038T12.2 4Q8.8 4 6.4 6.325T4 12q0 3.325 2.338 5.663T12 20" />
                 </svg>
             </button>
-            <button type="button" id="importAudio" title="Open audio file">
+            <button type="button" id="searchAudio" title="Search audio" aria-haspopup="dialog" aria-controls="trackSearchDialog">
                 <svg xmlns="http://www.w3.org/2000/svg" width="1.25em" height="1.25em" viewBox="0 0 24 24">
                     <path fill="var(--accent-primary)" d="M7.175 19.825Q6 18.65 6 17t1.175-2.825T10 13q.575 0 1.063.138t.937.412V4q0-.425.288-.712T13 3h4q.425 0 .713.288T18 4v2q0 .425-.288.713T17 7h-3v10q0 1.65-1.175 2.825T10 21t-2.825-1.175" />
                 </svg>
-                Open Audio
+                Search Audio
             </button>
-            <input type="file" id="audioFile" accept="audio/*" class="hidden-file-picker">
             <button type="button" id="importBtn" title="Open LRC/TXT">
                 <svg xmlns="http://www.w3.org/2000/svg" width="1.25em" height="1.25em" viewBox="0 0 24 24">
                     <path fill="currentColor" d="M6 20q-.825 0-1.412-.587T4 18v-2q0-.425.288-.712T5 15t.713.288T6 16v2h12v-2q0-.425.288-.712T19 15t.713.288T20 16v2q0 .825-.587 1.413T18 20zm5-12.15L9.125 9.725q-.3.3-.712.288T7.7 9.7q-.275-.3-.288-.7t.288-.7l3.6-3.6q.15-.15.325-.212T12 4.425t.375.063t.325.212l3.6 3.6q.3.3.288.7t-.288.7q-.3.3-.712.313t-.713-.288L13 7.85V15q0 .425-.288.713T12 16t-.712-.288T11 15z" />
@@ -56,33 +78,9 @@
     </div>
 </header>
 
-<div class="track-info">
-    <div class="track-info-header">
-        <svg xmlns="http://www.w3.org/2000/svg" width="1.5em" height="1.5em" viewBox="0 0 24 24">
-            <path d="M11 17h2v-6h-2zm1.713-8.287Q13 8.425 13 8t-.288-.712T12 7t-.712.288T11 8t.288.713T12 9t.713-.288M12 22q-2.075 0-3.9-.788t-3.175-2.137T2.788 15.9T2 12t.788-3.9t2.137-3.175T8.1 2.788T12 2t3.9.788t3.175 2.137T21.213 8.1T22 12t-.788 3.9t-2.137 3.175t-3.175 2.138T12 22m0-2q3.35 0 5.675-2.325T20 12t-2.325-5.675T12 4T6.325 6.325T4 12t2.325 5.675T12 20m0-8" />
-        </svg>
-        <p>TRACK INFO</p>
-    </div>
-    <div class="track-info-field-wrapper">
-        <div class="info-field">
-            <label for="trackTitle">Name:</label>
-            <input type="text" id="trackTitle" placeholder="Track Title" title="[ti:]">
-        </div>
-        <div class="info-field">
-            <label for="trackArtist">Artist:</label>
-            <input type="text" id="trackArtist" placeholder="Artist" title="[ar:]">
-        </div>
-        <div class="info-field">
-            <label for="trackAlbum">Album:</label>
-            <input type="text" id="trackAlbum" placeholder="Album" title="[al:]">
-        </div>
-    </div>
-    <button type="button" id="metaBtn" title="More metadata fields">
-        <svg xmlns="http://www.w3.org/2000/svg" width="1.25em" height="1.25em" viewBox="0 0 24 24">
-            <path fill="currentColor" d="M11.288 20.713Q11 20.425 11 20v-7H4q-.425 0-.712-.288T3 12t.288-.712T4 11h7V4q0-.425.288-.712T12 3t.713.288T13 4v7h7q.425 0 .713.288T21 12t-.288.713T20 13h-7v7q0 .425-.288.713T12 21t-.712-.288" />
-        </svg>
-    </button>
-</div>
+<input type="hidden" id="trackTitle">
+<input type="hidden" id="trackArtist">
+<input type="hidden" id="trackAlbum">
 
 <div class="preview-header">
     <svg xmlns="http://www.w3.org/2000/svg" width="1.5em" height="1.5em" viewBox="0 0 24 24">
@@ -152,8 +150,14 @@
                 <input type="range" id="volume" min="0" max="1" step="0.01" value="1">
             </div>
         </div>
+        <button type="button" id="whisperGenerateBtn" class="primary-btn" aria-describedby="whisperProgressText" disabled>Generate Lyrics</button>
     </div>
+    <p id="whisperProgressText" class="whisper-progress-text" role="status" aria-live="polite"></p>
     <div class="main-workspace">
+        <details id="timestampIssues" hidden>
+            <summary id="timestampIssueSummary">Masalah timestamp</summary>
+            <div id="timestampIssueList"></div>
+        </details>
         <div id="lines"></div>
         <button type="button" id="addLineBtn">
             <svg xmlns="http://www.w3.org/2000/svg" width="1em" height="1em" viewBox="0 0 24 24">
@@ -310,6 +314,15 @@
         </div>
         <p>Directly paste lyrics from your clipboard or type them. Automatically determines the format. Separates every line as new lyric lines in the workspace.</p>
     </div>
+    <div class="export-card" id="importWhisperCard">
+        <div class="export-header">
+            <svg xmlns="http://www.w3.org/2000/svg" width="1.5em" height="1.5em" viewBox="0 0 24 24">
+                <path fill="var(--accent-primary)" d="M12 14q-1.25 0-2.125-.875T9 11V5q0-1.25.875-2.125T12 2t2.125.875T15 5v6q0 1.25-.875 2.125T12 14m-1 7v-3.075q-2.6-.35-4.3-2.325T5 11h2q0 2.075 1.463 3.538T12 16t3.538-1.463T17 11h2q0 2.625-1.7 4.6T13 17.925V21zm1-9q.425 0 .713-.288T13 11V5q0-.425-.288-.712T12 4t-.712.288T11 5v6q0 .425.288.713T12 12" />
+            </svg>
+            <span>Auto Generate Lyrics</span>
+        </div>
+        <p>Transcribe lyrics and timestamps using ElevenLabs Speech-to-Text. Requires internet and an API key.</p>
+    </div>
 </div>
 
 <div class="export-overlay">
@@ -342,13 +355,121 @@
     </div>
 </div>
 
-<div class="settings-overlay">
+<dialog id="workspaceNameDialog" class="custom-dialog settings-dialog" aria-labelledby="workspaceNameTitle">
+    <div class="tool-dialog-header">
+        <h2 id="workspaceNameTitle">Ganti nama workspace</h2>
+        <form method="dialog"><button type="submit" class="dialog-close-btn" aria-label="Close workspace name">Close</button></form>
+    </div>
+    <form id="workspaceNameForm">
+        <div class="whisper-field">
+            <label for="workspaceNameInput">Nama workspace</label>
+            <input id="workspaceNameInput" type="text" maxlength="80" required autocomplete="off">
+        </div>
+        <button type="submit" class="secondary-btn">Simpan nama</button>
+    </form>
+</dialog>
+
+<dialog id="aiKeyDialog" class="custom-dialog settings-dialog" aria-labelledby="aiKeyDialogTitle">
+    <div class="tool-dialog-header">
+        <h2 id="aiKeyDialogTitle">Add API key</h2>
+        <form method="dialog"><button type="submit" class="dialog-close-btn" aria-label="Close API key dialog">Close</button></form>
+    </div>
+    <form id="aiKeyForm">
+        <div class="ai-fields">
+            <div class="whisper-field">
+                <label for="aiKeyName">Name</label>
+                <input type="text" id="aiKeyName" maxlength="80" required autocomplete="off">
+            </div>
+            <div class="whisper-field">
+                <label for="aiKeySecret">API key</label>
+                <input type="password" id="aiKeySecret" required autocomplete="off" spellcheck="false">
+            </div>
+        </div>
+        <p class="whisper-runtime-note">Test checks authentication without uploading audio. Restricted keys may lack user-read permission. STT access and quota are not verified. Add to list, then Save AI settings to persist.</p>
+        <p id="aiKeyTestStatus" class="whisper-progress-text" role="status" aria-live="polite"></p>
+        <div class="track-source-actions ai-actions">
+            <button type="button" id="aiKeyTestBtn" class="secondary-btn">Test API</button>
+            <button type="submit" id="aiKeyAddConfirmBtn" class="secondary-btn">Add to list</button>
+        </div>
+    </form>
+</dialog>
+
+<dialog id="settingsDialog" class="custom-dialog settings-dialog" aria-labelledby="settingsDialogTitle">
+    <div class="tool-dialog-header">
+        <h2 id="settingsDialogTitle">Settings</h2>
+        <form method="dialog"><button type="submit" class="dialog-close-btn" aria-label="Close settings">Close</button></form>
+    </div>
+    <section id="whisperSettings" aria-labelledby="whisperSettingsTitle">
+        <h3 id="whisperSettingsTitle">ElevenLabs transcription</h3>
+        <div id="whisperStatusBanner" class="whisper-status" role="status">Open audio, then generate timed lyrics.</div>
+        <div class="whisper-form">
+            <div class="whisper-field">
+                <label for="whisperLanguage">Language</label>
+                <select id="whisperLanguage">
+                    <option value="auto" selected>Auto-detect</option>
+                    <option value="id">Indonesian (id)</option>
+                    <option value="en">English (en)</option>
+                    <option value="ja">Japanese (ja)</option>
+                    <option value="ko">Korean (ko)</option>
+                    <option value="zh">Chinese (zh)</option>
+                    <option value="es">Spanish (es)</option>
+                    <option value="fr">French (fr)</option>
+                    <option value="de">German (de)</option>
+                    <option value="pt">Portuguese (pt)</option>
+                    <option value="ms">Malay (ms)</option>
+                </select>
+            </div>
+            <details class="whisper-options" id="aiSettings">
+                <summary>AI API settings</summary>
+                <div class="ai-fields">
+                    <div class="whisper-field">
+                        <label for="aiKeyMode">API key routing</label>
+                        <select id="aiKeyMode">
+                            <option value="round_robin">Round-robin + fallback</option>
+                            <option value="fallback">Fallback (list order)</option>
+                        </select>
+                    </div>
+                    <div class="whisper-field" id="aiElevenlabsModelField">
+                        <label for="aiElevenlabsModel">AI model</label>
+                        <select id="aiElevenlabsModel">
+                            <option value="scribe_v2">Scribe v2</option>
+                            <option value="scribe_v3">Scribe v3</option>
+                            <option value="scribe_v2_medical">Scribe v2 Medical</option>
+                            <option value="scribe_v1">Scribe v1 (legacy)</option>
+                        </select>
+                    </div>
+                </div>
+                <div id="aiKeyList" class="ai-key-list"></div>
+                <button type="button" id="aiAddKeyBtn" class="secondary-btn">Add API key</button>
+                <p class="whisper-runtime-note">ElevenLabs only. Enter a name and key per entry. Blank saved key keeps its secret. Round-robin rotates each upload; fallback uses list order. Failed keys cool down and uploads switch to the next active key. Quota/auth errors: at least 1 hour; rate limits: at least 60 seconds; other errors: 30 seconds. Retry-After seconds can extend cooldown. Cooldowns survive restart. Usage may incur charges, including retries after connection failures.</p>
+                <div class="track-source-actions ai-actions">
+                    <button type="button" id="aiSaveBtn" class="secondary-btn">Save AI settings</button>
+                    <button type="button" id="aiClearBtn" class="secondary-btn">Remove all API keys</button>
+                </div>
+                <p id="aiConfigStatus" class="whisper-progress-text" role="status" aria-live="polite"></p>
+            </details>
+
+        </div>
+    </section>
+    <h3>Editor</h3>
     <div class="export-card toggle-card" id="loopToggleCard">
         <div class="export-header">
             <input type="checkbox" id="loopToggle" class="styled-checkbox">
             <span>Region looping mode</span>
         </div>
         <p>When clicked, the selected region in the waveform will continuously loop until this is disabled.</p>
+    </div>
+    <div class="export-card toggle-card" id="abLoopCard">
+        <div class="export-header">
+            <input type="checkbox" id="abLoopToggle" class="styled-checkbox">
+            <span>A-B point loop</span>
+        </div>
+        <p>Loops a custom audio range, independent of lyric regions. Capture point A and B at the current playback position; playback restarts at A when it reaches B.</p>
+        <div class="track-source-actions">
+            <button type="button" id="abSetA" class="secondary-btn">Set A</button>
+            <button type="button" id="abSetB" class="secondary-btn">Set B</button>
+        </div>
+        <p id="abLoopStatus" class="whisper-progress-text" role="status" aria-live="polite"></p>
     </div>
     <div class="export-card toggle-card" id="lineEndToggleCard">
         <div class="export-header">
@@ -392,7 +513,20 @@
             <span>Help & About</span>
         </div>
     </button>
-</div>
+</dialog>
+
+<dialog id="trackSearchDialog" class="custom-dialog track-search-dialog" aria-labelledby="trackSearchDialogTitle">
+    <div class="tool-dialog-header">
+        <h2 id="trackSearchDialogTitle">Search tracks</h2>
+        <form method="dialog"><button type="submit" class="dialog-close-btn" aria-label="Close track search">Close</button></form>
+    </div>
+    <form id="trackSearchForm" class="track-search-bar">
+        <input type="search" id="trackSearchInput" aria-label="Song title or artist" placeholder="Search song title or artist..." autocomplete="off" autofocus>
+        <button type="submit" id="trackSearchSubmitBtn" class="primary-btn">Search</button>
+    </form>
+    <p id="trackSearchStatus" class="track-search-status" role="status">Search a track, then use its metadata or fetch YouTube audio.</p>
+    <div id="trackSearchResults" class="track-search-results"></div>
+</dialog>
 
 <div class="meta-overlay">
     <div class="info-field">
@@ -479,20 +613,24 @@
                 <button type="button" class="action-btn play-line-btn" title="Play from line">
                     <svg xmlns="http://www.w3.org/2000/svg" width="1.5em" height="1.5em" viewBox="0 0 24 24"><path fill="currentColor" d="m10.65 15.75l4.875-3.125q.35-.225.35-.625t-.35-.625L10.65 8.25q-.375-.25-.763-.038t-.387.663v6.25q0 .45.388.663t.762-.038M12 22q-2.075 0-3.9-.788t-3.175-2.137T2.788 15.9T2 12t.788-3.9t2.137-3.175T8.1 2.788T12 2t3.9.788t3.175 2.137T21.213 8.1T22 12t-.788 3.9t-2.137 3.175t-3.175 2.138T12 22m0-2q3.35 0 5.675-2.325T20 12t-2.325-5.675T12 4T6.325 6.325T4 12t2.325 5.675T12 20m0-8"/></svg>
                 </button>
+                <button type="button" class="action-btn add-line-below-btn" title="Add line below" aria-label="Add line below">
+                    <svg xmlns="http://www.w3.org/2000/svg" width="1.5em" height="1.5em" viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M11 5h2v6h6v2h-6v6h-2v-6H5v-2h6z"/></svg>
+                </button>
                 <button type="button" class="action-btn delete-btn" title="Delete line">
                     <svg xmlns="http://www.w3.org/2000/svg" width="1.5em" height="1.5em" viewBox="0 0 24 24"><path fill="currentColor" d="M7 21q-.825 0-1.412-.587T5 19V6q-.425 0-.712-.288T4 5t.288-.712T5 4h4q0-.425.288-.712T10 3h4q.425 0 .713.288T15 4h4q.425 0 .713.288T20 5t-.288.713T19 6v13q0 .825-.587 1.413T17 21zM17 6H7v13h10zM7 6v13zm5 7.9l1.9 1.9q.275.275.7.275t.7-.275t.275-.7t-.275-.7l-1.9-1.9l1.9-1.9q.275-.275.275-.7t-.275-.7t-.7-.275t-.7.275L12 11.1l-1.9-1.9q-.275-.275-.7-.275t-.7.275t-.275.7t.275.7l1.9 1.9l-1.9 1.9q-.275.275-.275.7t.275.7t.7.275t.7-.275z"/></svg>
                 </button>
-                <button type="button" class="action-btn expand-btn" title="Word-by-word syncing">
+                <button type="button" class="action-btn expand-btn" title="Word-by-word syncing: A S D F G H J K L Z X C V B N M" aria-label="Select word sync row">
                     <svg xmlns="http://www.w3.org/2000/svg" width="1.5em" height="1.5em" viewBox="0 0 24 24"><path fill="currentColor" d="m6.8 13l2.9 2.9q.275.275.275.7t-.275.7t-.7.275t-.7-.275l-4.6-4.6q-.15-.15-.213-.325T3.426 12t.063-.375t.212-.325l4.6-4.6q.275-.275.7-.275t.7.275t.275.7t-.275.7L6.8 11H19V8q0-.425.288-.712T20 7t.713.288T21 8v3q0 .825-.587 1.413T19 13z"/></svg>
                 </button>
             </div>
         </div>
-        <div class="word-sync-container" style="display: none;"></div>
+        <div class="word-sync-container" style="display: none;" aria-label="Word sync: select a row, then A S D F G H J K L Z X C V B N M sync its first 16 words. Remaining words use the clock button."></div>
     </div>
 </template>
 
 <template id="wordCardTemplate">
     <div class="word-card">
+        <button type="button" class="word-sync-key" hidden></button>
         <span class="word-text" title="Jump to word"></span>
         <div class="time-field">
             <input type="text" class="time-input word-start" placeholder="00:00.00">
@@ -503,6 +641,9 @@
     </div>
 </template>
 
+<script src="js/lyric-core.js" defer></script>
+<script src="js/app-utils.js" defer></script>
+<script src="js/workspace-tools.js" defer></script>
 <script src="js/index.js" defer></script>
 </body>
 </html>

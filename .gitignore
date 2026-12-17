@@ -16,3 +16,5 @@ qodana.yaml
 *.apk
 *.apk.idsig
 my-release-key.keystore
+__pycache__/
+*.pyc

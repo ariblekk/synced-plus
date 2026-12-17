@@ -1,7 +1,7 @@
 {
   "$schema": "../node_modules/@tauri-apps/cli/config.schema.json",
   "productName": "synced+",
-  "version": "1.3.1",
+  "version": "1.3.3",
   "identifier": "mono.syncedplus",
   "build": {
     "frontendDist": "../src",
@@ -27,7 +27,7 @@
         "enable": true,
         "scope": ["**"]
       },
-      "csp": "default-src 'self'; connect-src 'self' https://api.github.com blob: asset: https://tauri.localhost http://asset.localhost http://ipc.localhost https://ipc.localhost; media-src 'self' blob: asset: https://tauri.localhost http://asset.localhost; style-src 'self' 'unsafe-inline'; font-src 'self' asset: https://tauri.localhost http://asset.localhost http://tauri.localhost data:;"
+      "csp": "default-src 'self'; connect-src 'self' https://api.github.com https://blexsy.blek.my.id blob: asset: https://tauri.localhost http://asset.localhost http://ipc.localhost https://ipc.localhost; img-src 'self' https://i.scdn.co data: blob: asset: https://tauri.localhost http://asset.localhost; media-src 'self' blob: asset: https://tauri.localhost http://asset.localhost; style-src 'self' 'unsafe-inline'; font-src 'self' asset: https://tauri.localhost http://asset.localhost http://tauri.localhost data:;"
     }
   },
   "bundle": {

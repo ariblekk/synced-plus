@@ -1,0 +1,20 @@
+// Run: node tests/workspace-tools.cjs
+const assert = require('node:assert/strict');
+const tools = require('../src/js/workspace-tools.js');
+const items = [{ id: 'old-id', name: 'Song', draft: { lines: [[3, 5, 'Halo', [3, null]]], metadata: { title: 'Judul' }, duration: 20, audioPath: 'C:\\private\\song.wav', api_key: 'secret', artwork: 'https://private.invalid' } }];
+const backup = tools.exportBackup(items);
+for (const hidden of ['old-id', 'private', 'secret']) assert.ok(!backup.includes(hidden));
+const imported = tools.importBackup(backup);
+assert.equal(imported[0].draft.audioPath, null);
+assert.equal(imported[0].draft.duration, 20);
+assert.deepEqual(imported[0].draft.lines, items[0].draft.lines);
+for (const data of ['bad', '{}', JSON.stringify({ format: 'syncedplus-workspaces', version: 2, items }), JSON.stringify({ format: 'syncedplus-workspaces', version: 1, items: [{ name: 'x', draft: { lines: [[0, 1, 'x', ['bad']]] } }] })]) assert.throws(() => tools.importBackup(data));
+assert.throws(() => tools.importBackup(' '.repeat(tools.MAX_BACKUP_BYTES + 1)));
+assert.deepEqual(tools.timestampIssues([{ start: 0, end: 5 }, { start: 4, end: 3 }, { start: 6, end: 12 }], 10), [[], ['Waktu akhir sebelum awal', 'Tumpang tindih dengan baris sebelumnya'], ['Melewati durasi audio']]);
+assert.deepEqual(tools.timestampIssues([{ start: 1, end: 2 }, { start: 2, end: 3 }], 3), [[], []]);
+assert.deepEqual(tools.timestampIssues([{ start: 0, end: 1 }], 10, 0.5), [['Timestamp sebelum awal audio']]);
+assert.equal(tools.capitalizeLine('  “aku MENCINTAIMU”'), '  “Aku MENCINTAIMU”');
+assert.equal(tools.capitalizeLine('123 élise'), '123 Élise');
+assert.equal(tools.capitalizeLine(''), '');
+assert.equal(tools.capitalizeLine('你好'), '你好');
+console.log('PASS: backup round trip, secret/path exclusion, malformed/oversized rejection, timestamp issues and offset');
